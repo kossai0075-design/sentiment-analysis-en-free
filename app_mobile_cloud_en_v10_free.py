@@ -12,10 +12,10 @@ import plotly.express as px
 from collections import Counter
 
 # ==========================================
-# 1. Page Configuration & Responsive Design (V10 Free Demo English - Mobile Fix + Sample Excel)
+# 1. Page Configuration & Responsive Design (V11 Free Demo English - Mobile Charts & Sidebar Fix)
 # ==========================================
 st.set_page_config(
-    page_title="AI Customer Sentiment Intelligence (V10 Free Demo) | Developed by Hicham KOSSAI",
+    page_title="AI Customer Sentiment Intelligence (V11 Free Demo) | Developed by Hicham KOSSAI",
     page_icon="📊",
     layout="wide",
     initial_sidebar_state="collapsed"
@@ -225,6 +225,13 @@ section[data-testid="stSidebar"][aria-expanded="true"] {
     font-size: 0.8rem;
     font-weight: 700;
 }
+
+.chart-header-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    margin-top: 8px;
+    margin-bottom: 4px;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -397,7 +404,7 @@ SAMPLE_EXCEL_BYTES = build_sample_excel_bytes()
 # 4. Collapsible Sidebar (Free Demo Info, Sample Excel & Upgrade CTA)
 # ==========================================
 with st.sidebar:
-    st.markdown("### 🎁 Free Demo (V10)")
+    st.markdown("### 🎁 Free Demo (V11)")
     st.info(f"This free trial lets you analyze up to **{FREE_MAX_REVIEWS} reviews** to experience our AI accuracy.")
 
     st.markdown("#### 📥 Sample Excel Template")
@@ -626,7 +633,9 @@ if "demo_results_df" in st.session_state and st.session_state.demo_results_df is
         badges_neg = "".join([f"<span class='kw-badge-neg'>{w} ({c})</span>" for w, c in neg_kws]) if neg_kws else "<span style='color:#94a3b8;'>No complaints recorded 🎉</span>"
         st.markdown(f"<div class='insight-box-neg'><div style='font-weight:700; color:#ef4444; margin-bottom:8px;'>⚠️ Top Complaint Drivers:</div><div>{badges_neg}</div></div>", unsafe_allow_html=True)
 
-    # Enterprise Analytical Charts
+    # ==========================================
+    # 8. Enterprise Analytical Charts (1 + 2) - V11 Mobile Non-Overlapping Fix
+    # ==========================================
     st.markdown("### 📈 Enterprise Analytical Charts")
     prod_agg = df.groupby("Product", as_index=False).agg(
         Avg_Rating=("Rating (Stars)", "mean"),
@@ -636,6 +645,7 @@ if "demo_results_df" in st.session_state and st.session_state.demo_results_df is
 
     ch1, ch2 = st.columns(2)
     with ch1:
+        st.markdown("<div class='chart-header-title'>1. Product Rating Comparison (Top & Bottom)</div>", unsafe_allow_html=True)
         sorted_prods = prod_agg.sort_values(by=["Avg_Rating", "Review_Count"], ascending=[True, True])
         sorted_prods["Status"] = np.where(sorted_prods["Avg_Rating"] >= 3.5, "Strong Performance (≥ 3.5 ⭐)", "Needs Improvement (< 3.5 ⭐)")
 
@@ -646,7 +656,6 @@ if "demo_results_df" in st.session_state and st.session_state.demo_results_df is
             orientation="h",
             color="Status",
             text="Avg_Rating",
-            title="1. Product Rating Comparison (Top & Bottom)",
             color_discrete_map={
                 "Strong Performance (≥ 3.5 ⭐)": "#10B981",
                 "Needs Improvement (< 3.5 ⭐)": "#EF4444"
@@ -654,10 +663,23 @@ if "demo_results_df" in st.session_state and st.session_state.demo_results_df is
             range_x=[0, 5.5]
         )
         fig_top_bottom.update_traces(textposition="outside")
-        fig_top_bottom.update_layout(font=dict(family="Inter"), legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0))
-        st.plotly_chart(fig_top_bottom, use_container_width=True)
+        fig_top_bottom.update_layout(
+            font=dict(family="Inter"),
+            title=None,
+            margin=dict(t=42, b=115, l=10, r=10),
+            legend=dict(
+                orientation="h",
+                yanchor="top",
+                y=-0.22,
+                xanchor="center",
+                x=0.5,
+                title_text=""
+            )
+        )
+        st.plotly_chart(fig_top_bottom, use_container_width=True, config={"displayModeBar": "hover"})
 
     with ch2:
+        st.markdown("<div class='chart-header-title'>2. Strategic Scatter Quadrant Matrix</div>", unsafe_allow_html=True)
         med_reviews = float(prod_agg["Review_Count"].median()) if len(prod_agg) > 0 else 1.0
         def classify_quadrant(row):
             high_vol = row["Review_Count"] >= med_reviews
@@ -679,7 +701,6 @@ if "demo_results_df" in st.session_state and st.session_state.demo_results_df is
             color="Strategic_Quadrant",
             size="Review_Count",
             hover_name="Product",
-            title="2. Strategic Scatter Quadrant Matrix",
             color_discrete_map={
                 "🌟 Star Products (High Volume & High Rating)": "#10B981",
                 "🚨 Danger Zone (High Volume & Complaints)": "#EF4444",
@@ -690,8 +711,20 @@ if "demo_results_df" in st.session_state and st.session_state.demo_results_df is
         )
         fig_scatter.add_hline(y=3.5, line_dash="dash", line_color="#94a3b8")
         fig_scatter.add_vline(x=med_reviews, line_dash="dash", line_color="#94a3b8")
-        fig_scatter.update_layout(font=dict(family="Inter"), legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0))
-        st.plotly_chart(fig_scatter, use_container_width=True)
+        fig_scatter.update_layout(
+            font=dict(family="Inter"),
+            title=None,
+            margin=dict(t=42, b=145, l=10, r=10),
+            legend=dict(
+                orientation="h",
+                yanchor="top",
+                y=-0.22,
+                xanchor="center",
+                x=0.5,
+                title_text=""
+            )
+        )
+        st.plotly_chart(fig_scatter, use_container_width=True, config={"displayModeBar": "hover"})
 
     # Preview Data Table
     st.markdown("### 📝 Analyzed Reviews Preview")
