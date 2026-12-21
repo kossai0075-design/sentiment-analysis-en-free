@@ -1,0 +1,9 @@
+streamlit
+pandas
+numpy
+requests
+plotly
+openpyxl
+fpdf2
+arabic-reshaper
+python-bidi
